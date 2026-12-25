@@ -1,0 +1,5 @@
+.chat { max-width: 640px; margin: 0 auto; padding: 24px; }
+.row { display: flex; gap: 8px; justify-content: space-between; }
+.messages { min-height: 50vh; padding: 16px 0; }
+.message { white-space: pre-wrap; margin-bottom: 12px; }
+.input { flex: 1; padding: 8px; }

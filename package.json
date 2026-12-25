@@ -1,0 +1,7 @@
+{
+  "dependencies": {
+    "@ai-sdk/google": "^4.0.149",
+    "@ai-sdk/react": "^4.0.216",
+    "ai": "^7.1.20"
+  }
+}
