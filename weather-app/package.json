@@ -1,0 +1,11 @@
+{
+  "name": "weather-app",
+  "private": true,
+  "type": "module",
+  "workspaces": ["packages/*", "services/*", "web"],
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "test": "npm test --workspaces --if-present",
+    "lint": "npm run lint --workspaces --if-present"
+  }
+}

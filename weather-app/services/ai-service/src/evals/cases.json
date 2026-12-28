@@ -1,0 +1,4 @@
+[
+  { "id": "freezing-night", "input": { "temperatureC": -4, "windKph": 30 }, "mustMention": ["cold"], "mustNotMention": ["sunny"] },
+  { "id": "heavy-rain", "input": { "precipitationMm": 25 }, "mustMention": ["rain"], "mustNotMention": [] }
+]

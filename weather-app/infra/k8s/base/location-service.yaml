@@ -1,0 +1,49 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: location-service
+spec:
+  replicas: 2
+  selector:
+    matchLabels: { app: location-service }
+  template:
+    metadata:
+      labels: { app: location-service }
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        seccompProfile: { type: RuntimeDefault }
+      containers:
+        - name: location-service
+          image: ghcr.io/OWNER/weather-app-location-service:latest   # set by CI
+          envFrom:
+            - configMapRef: { name: weather-app-config }
+            - secretRef: { name: weather-app-secrets, optional: true }
+          env:
+            - name: PORT
+              value: "4002"
+          ports:
+            - containerPort: 4002
+          readinessProbe:
+            httpGet: { path: /readyz, port: 4002 }
+            periodSeconds: 5
+          livenessProbe:
+            httpGet: { path: /healthz, port: 4002 }
+            periodSeconds: 10
+          resources:
+            requests: { cpu: 100m, memory: 128Mi }
+            limits: { cpu: 500m, memory: 384Mi }
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: { drop: ["ALL"] }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: location-service
+spec:
+  selector: { app: location-service }
+  ports:
+    - port: 4002
+      targetPort: 4002

@@ -1,0 +1,53 @@
+# Draft public API (gateway). Evolve additively; deprecate instead of removing.
+scalar DateTime
+
+type Location {
+  id: ID!
+  name: String!
+  lat: Float!
+  lon: Float!
+  timezone: String
+}
+
+type CurrentWeather {
+  locationId: ID!
+  observedAt: DateTime!
+  temperatureC: Float!
+  windKph: Float
+  precipitationMm: Float
+  conditionCode: String
+}
+
+type Forecast {
+  date: String!
+  minC: Float!
+  maxC: Float!
+  precipitationProbability: Float
+}
+
+type AiSummary {
+  text: String!
+  model: String!
+  promptVersion: String!
+  generatedAt: DateTime!
+  disclaimer: String!
+}
+
+type Query {
+  searchLocations(query: String!, limit: Int = 5): [Location!]!
+  savedLocations: [Location!]!
+  currentWeather(locationId: ID!): CurrentWeather
+  forecast(locationId: ID!, days: Int = 5): [Forecast!]!
+  aiSummary(locationId: ID!, audience: String = "general"): AiSummary
+}
+
+type Mutation {
+  saveLocation(input: SaveLocationInput!): SaveLocationPayload!
+  askWeatherAssistant(locationId: ID!, question: String!): AssistantPayload!
+}
+
+input SaveLocationInput { name: String!, lat: Float!, lon: Float! }
+
+type UserError { field: [String!], message: String! }
+type SaveLocationPayload { location: Location, userErrors: [UserError!]! }
+type AssistantPayload { answer: String, userErrors: [UserError!]! }
