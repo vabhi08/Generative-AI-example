@@ -1,0 +1,17 @@
+{
+  "name": "kafka-ai-basic",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "produce": "node src/producer.js",
+    "consume": "node src/consumer.js",
+    "evals": "node src/evals.js",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "kafkajs": "^2.2.4",
+    "@anthropic-ai/sdk": "^0.40.0"
+  }
+}
