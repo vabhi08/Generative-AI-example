@@ -1,0 +1,49 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ingest-worker
+spec:
+  replicas: 2
+  selector:
+    matchLabels: { app: ingest-worker }
+  template:
+    metadata:
+      labels: { app: ingest-worker }
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        seccompProfile: { type: RuntimeDefault }
+      containers:
+        - name: ingest-worker
+          image: ghcr.io/OWNER/weather-app-ingest-worker:latest   # set by CI
+          envFrom:
+            - configMapRef: { name: weather-app-config }
+            - secretRef: { name: weather-app-secrets, optional: true }
+          env:
+            - name: PORT
+              value: "4005"
+          ports:
+            - containerPort: 4005
+          readinessProbe:
+            httpGet: { path: /readyz, port: 4005 }
+            periodSeconds: 5
+          livenessProbe:
+            httpGet: { path: /healthz, port: 4005 }
+            periodSeconds: 10
+          resources:
+            requests: { cpu: 100m, memory: 128Mi }
+            limits: { cpu: 500m, memory: 384Mi }
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: { drop: ["ALL"] }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: ingest-worker
+spec:
+  selector: { app: ingest-worker }
+  ports:
+    - port: 4005
+      targetPort: 4005

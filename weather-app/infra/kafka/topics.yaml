@@ -1,0 +1,18 @@
+# Source of truth for topics. scripts/create-topics.sh reads this file.
+topics:
+  - name: weather.observations.v1
+    partitions: 6            # key = locationId, so one location stays ordered
+    replication: 3
+    retentionMs: 604800000   # 7 days
+  - name: weather.alerts.v1
+    partitions: 3
+    replication: 3
+    retentionMs: 259200000   # 3 days
+  - name: ai.requests.v1
+    partitions: 3
+    replication: 3
+    retentionMs: 259200000
+  - name: weather.observations.dlq.v1
+    partitions: 1
+    replication: 3
+    retentionMs: 1209600000  # 14 days for debugging

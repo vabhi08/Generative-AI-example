@@ -1,0 +1,49 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ai-service
+spec:
+  replicas: 2
+  selector:
+    matchLabels: { app: ai-service }
+  template:
+    metadata:
+      labels: { app: ai-service }
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        seccompProfile: { type: RuntimeDefault }
+      containers:
+        - name: ai-service
+          image: ghcr.io/OWNER/weather-app-ai-service:latest   # set by CI
+          envFrom:
+            - configMapRef: { name: weather-app-config }
+            - secretRef: { name: weather-app-secrets, optional: true }
+          env:
+            - name: PORT
+              value: "4003"
+          ports:
+            - containerPort: 4003
+          readinessProbe:
+            httpGet: { path: /readyz, port: 4003 }
+            periodSeconds: 5
+          livenessProbe:
+            httpGet: { path: /healthz, port: 4003 }
+            periodSeconds: 10
+          resources:
+            requests: { cpu: 100m, memory: 128Mi }
+            limits: { cpu: 500m, memory: 384Mi }
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: { drop: ["ALL"] }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: ai-service
+spec:
+  selector: { app: ai-service }
+  ports:
+    - port: 4003
+      targetPort: 4003

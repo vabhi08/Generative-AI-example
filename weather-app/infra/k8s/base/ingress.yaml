@@ -1,0 +1,19 @@
+# Routes: / -> web, /graphql -> gateway. TLS via cert-manager (add the issuer in the overlay).
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: weather-app
+  annotations:
+    nginx.ingress.kubernetes.io/proxy-read-timeout: "60"
+spec:
+  ingressClassName: nginx
+  rules:
+    - host: weather.example.com
+      http:
+        paths:
+          - path: /graphql
+            pathType: Prefix
+            backend: { service: { name: gateway, port: { number: 4000 } } }
+          - path: /
+            pathType: Prefix
+            backend: { service: { name: web, port: { number: 80 } } }

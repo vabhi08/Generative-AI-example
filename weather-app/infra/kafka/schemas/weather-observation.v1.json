@@ -1,0 +1,18 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "weather.observation.v1",
+  "title": "WeatherObservation",
+  "type": "object",
+  "required": ["schemaVersion", "locationId", "observedAt", "temperatureC", "source"],
+  "properties": {
+    "schemaVersion": { "const": 1 },
+    "locationId": { "type": "string" },
+    "observedAt": { "type": "string", "format": "date-time" },
+    "temperatureC": { "type": "number" },
+    "windKph": { "type": "number", "minimum": 0 },
+    "precipitationMm": { "type": "number", "minimum": 0 },
+    "conditionCode": { "type": "string" },
+    "source": { "type": "string" }
+  },
+  "additionalProperties": false
+}

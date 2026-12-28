@@ -1,0 +1,23 @@
+# Shared multi-stage Dockerfile for every Node service in the monorepo.
+# Build with: --build-arg SERVICE=<name>
+ARG NODE_VERSION=22-alpine
+FROM node:${NODE_VERSION} AS build
+ARG SERVICE
+WORKDIR /repo
+COPY package.json package-lock.json ./
+COPY packages ./packages
+COPY services ./services
+RUN npm ci --workspace=services/${SERVICE} --include-workspace-root
+RUN npm run build --workspace=services/${SERVICE} --if-present
+RUN npm prune --omit=dev
+
+FROM node:${NODE_VERSION}
+ARG SERVICE
+ENV NODE_ENV=production
+WORKDIR /app
+RUN addgroup -S app && adduser -S app -G app
+COPY --from=build /repo/node_modules ./node_modules
+COPY --from=build /repo/packages ./packages
+COPY --from=build /repo/services/${SERVICE} ./service
+USER app
+CMD ["node", "service/src/index.js"]
